@@ -1,0 +1,17 @@
+[Unit]
+Description=Nova Updater — root halves, in timer mode
+Documentation=https://github.com/schlingel-bernd/nova-updater/blob/main/docs/install.md
+# Only in timer mode (install.sh --with-system=timer), for machines where no
+# admin is logged in. It does exactly what the passwordless helper does from a
+# user's timer, and no more: signed releases of what root already lists.
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/libexec/nova-system update --all --system --quiet --signed-only
+Environment=NOVA_UNATTENDED=1
+# A stuck run must not hold the scope lock indefinitely.
+TimeoutStartSec=900
+Nice=10
+IOSchedulingClass=idle
