@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# /usr/local/bin/nova — the path root's part of nova has always had.
+#
+# Root's program is /usr/local/libexec/nova-system (since 3.0). This file
+# stays because things call it by this path: sudo nova …, an older nova of
+# yours, and installers of apps (nova pkg-hint). The two lines below are read,
+# not run, by your own nova to learn what root's part is.
+# shellcheck disable=SC2034
+NOVA_VERSION=@VERSION@
+# shellcheck disable=SC2034
+NOVA_PROTOCOL=@PROTOCOL@
+# Not root: this is not your nova. Yours is in ~/.local/bin; a PATH that has
+# /usr/local/bin first must still reach it.
+if [[ $EUID -ne 0 && -x ${HOME:-/nonexistent}/.local/bin/nova ]]; then
+    exec "$HOME/.local/bin/nova" "$@"
+fi
+# Root with a nova of its own (installed for root): that one, like any user's.
+# Except what is addressed to the system scope itself (--system, and the
+# helper's --signed-only), which is root's program's to answer.
+if [[ $EUID -eq 0 && -x /root/.local/bin/nova ]]; then
+    own=1
+    for a in "$@"; do
+        case "$a" in --system|--signed-only) own=0 ;; --) break ;; esac
+    done
+    (( own )) && exec env HOME=/root /root/.local/bin/nova "$@"
+fi
+exec /usr/local/libexec/nova-system "$@"
