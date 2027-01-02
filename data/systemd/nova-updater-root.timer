@@ -1,0 +1,13 @@
+[Unit]
+Description=Nova Updater — periodic update of root halves (timer mode)
+
+[Timer]
+# Earlier than the user timer (10min, and every sixth hour): root halves move
+# first, user halves follow on the user timer's run.
+# Fixed hours, not Persistent=true and OnUnitActiveSec=: nova-updater.timer says why.
+OnBootSec=5min
+OnCalendar=05/6:30
+RandomizedDelaySec=15min
+
+[Install]
+WantedBy=timers.target

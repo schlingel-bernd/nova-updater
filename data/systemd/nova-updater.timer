@@ -1,0 +1,17 @@
+[Unit]
+Description=Nova Updater — periodic check for user apps
+
+[Timer]
+# No Persistent=true and no OnUnitActiveSec= (nova-server session, 2027-01-01).
+# With them the timer could stand still without a word: systemd remembered the
+# last run, so a boot delay that lay in the past counted as used up, and "6
+# hours after the last run" had no run to count from in a user manager that had just
+# been started. No next run was planned until the next boot.
+# So: some minutes after each login, and at fixed hours, which always have a next
+# one. A computer that slept through an hour runs it when it wakes up.
+OnStartupSec=10min
+OnCalendar=00/6:00
+RandomizedDelaySec=15min
+
+[Install]
+WantedBy=timers.target
